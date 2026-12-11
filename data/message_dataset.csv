@@ -19,6 +19,57 @@ text,label,source_type
 "Your Google Workspace storage is full. Emails sent to you are currently bouncing. Upgrade storage immediately by confirming your login credentials: http://storage-google-upgrade.vip/login",1,email
 "Bank Fraud Alert: Did you attempt a Zelle transfer of $900.00 to JOHN DOE? Reply NO if unauthorized and visit http://bank-zelle-protection.sbs/verify to block it.",1,sms
 "Your computer has been infected with Trojan.Spyware.32! Call Windows Security Helpline immediately at 1-888-555-0199. Do not restart your PC or close this window.",1,email
+"Action Required: Your password expires in 2 hours. Reset your password immediately to prevent losing access to your corporate email: http://portal-password-reset.cfd/auth",1,email
+"Your account has been locked. Click the following link to authenticate and restore services: http://account-auth-center.xyz/secure",1,email
+"Warning: Unusual login attempt from IP 185.220.101.5. If this was not you, secure your account now: http://security-verification-alert.top/check",1,email
+"Bank of America: Suspicious purchase of $850.00 at Apple Store Online. To decline this transaction, click: http://boa-fraud-detection.monster/action",1,sms
+"Your parcel could not be delivered because customs duties of $3.50 are pending. Follow the link to pay: http://cutt.ly/package-customs-fee",1,sms
+"CRITICAL: We detected malicious software attempting to steal your cryptocurrency wallet keys. Transfer funds to safe escrow wallet immediately: http://crypto-escrow-safe.quest/backup",1,email
+"Exclusive: You have won a complimentary 5-night stay in the Bahamas! Call now to confirm your credit card and claim your voucher: http://bahamas-luxury-reward.buzz/claim",1,text
+"Hi, this is your bank fraud agent. To stop the $1,200 charge on your debit card, please reply with the 6-digit OTP code just sent to your phone.",1,sms
+"Security Verification: Enter your one-time passcode at http://otp-verify-session.icu/confirm to prevent your mobile banking from being permanently suspended.",1,sms
+"Your Coinbase wallet has been flagged for suspicious activity. Verify your 12-word recovery seed phrase immediately to avoid asset freeze: http://coinbase-recovery-check.xyz/wallet",1,email
+"DocuSign Electronic Signature: HR shared 'Updated_2026_Compensation_Bonus.pdf'. Sign in with your Microsoft email and password to view: http://docusign-hr-portal.top/view",1,email
+"You have 1 new voicemail from Payroll Department. Listen to the message by signing in with your corporate credentials: http://voicemail-auth-portal.club/listen",1,email
+"URGENT CEO REQUEST: I am in a confidential board meeting and cannot take calls. Please purchase 5 Apple gift cards ($100 each) and email me the codes immediately.",1,email
+"AT&T Free Msg: Your bill for March is paid! Here is a little gift for you: http://att-loyalty-reward.buzz/claim",1,sms
+"T-Mobile Alert: Your SIM swap request was initiated. If you did not request this, click http://tmobile-sim-protect.xyz/cancel and enter your account PIN.",1,sms
+"Venmo: Your account is temporarily frozen due to a dispute. Verify your SSN and bank login within 24 hours: http://venmo-dispute-center.icu/verify",1,sms
+"CashApp Support: You received a $750.00 payment from Mark. Accept funds by confirming your PIN and debit card here: http://cashapp-claim-funds.top/accept",1,text
+"WhatsApp Security: Your verification code was requested on a new device. Reply with the 6-digit code to keep your account active.",1,text
+"Discord Nitro Giveaway! Claim 3 months of free Nitro before it expires tonight: http://discord-nitro-gift-claim.xyz/redeem",1,text
+"Steam Community: Someone reported your account for illegal purchases. Message our Steam Admin on Discord or verify at http://steam-appeal-support.club/login",1,text
+"LinkedIn Notification: 4 recruiters viewed your profile. Upgrade or verify your credentials to see who they are: http://linkedin-profile-views.work/signin",1,email
+"Royal Mail: Your parcel is waiting at the depot. A $1.99 redelivery fee is required. Pay here: http://royalmail-redelivery-fee.icu/pay",1,sms
+"UPS Update: Address incomplete for tracking #1Z999AA101234. Update your delivery address and card details: http://ups-tracking-reschedule.buzz/update",1,sms
+"Your Netflix subscription could not be renewed. Update payment method within 48 hours to avoid cancellation: http://netflix-payment-retry.cfd/billing",1,email
+"Amazon Prime: Your membership has been charged $139.00. If you wish to cancel and receive a refund, click http://amazon-prime-refund-desk.xyz/cancel",1,email
+"HDFC Bank Alert: Your netbanking KYC has expired. Update your PAN and Aadhaar immediately or your account will be blocked today: http://hdfc-kyc-update-portal.top/kyc",1,sms
+"SBI YONO: Your account is suspended due to pending KYC verification. Click http://bit.ly/sbi-kyc-now to reactivate.",1,sms
+"Paytm KYC Alert: Complete your video KYC within 24 hours to avoid wallet suspension. Call 9876543210 or visit http://paytm-kyc-verify.icu/login",1,sms
+"Electricity Department: Your power will be disconnected tonight at 9:30 PM because your previous bill was not updated. Call our officer immediately.",1,sms
+"Congratulations! Your mobile number won $50,000 in the International E-Lottery. Send your bank details and processing fee to claim.",1,text
+"Norton Antivirus: Your annual protection renewed for $349.99. Call our billing cancellation department at 1-800-555-0144 to get an instant refund.",1,email
+"Meta Business Support: Your Facebook Page is scheduled for permanent deletion due to policy violation. Submit an appeal within 12 hours: http://meta-appeal-review.click/form",1,email
+"Binance Security: Unauthorized withdrawal of 0.45 BTC detected. Cancel withdrawal immediately: http://binance-withdrawal-cancel.monster/auth",1,email
+"Citibank Fraud Prevention: Unusual ATM withdrawal attempt. Confirm your card PIN and CVV here to secure your card: http://citi-card-protect.xyz/verify",1,sms
+"Zoom Meeting Recording: You missed a confidential meeting with Finance. Sign in with your work email to view transcript: http://zoom-recording-share.top/login",1,email
+"Google Drive: 'Q4_Salary_Adjustments.xlsx' was shared with you. Enter your Google password to unlock document: http://drive-google-share-docs.club/view",1,email
+"Final Reminder: Your domain registration is about to expire. Renew now to avoid losing your website: http://domain-renewal-billing.buzz/pay",1,email
+"Tax Authority Notice: Legal action will be taken against you for unpaid taxes unless you settle $1,850 via wire transfer within 24 hours.",1,email
+"Hey! I'm stuck at the airport and my banking app isn't working. Can you send $200 via Zelle and I'll pay you back tomorrow? Don't call, my battery is at 2%.",1,text
+"Apple Pay Alert: $429.00 spent at BestBuy. If this wasn't you, verify your Apple ID password immediately: http://apple-pay-dispute.sbs/verify",1,sms
+"Chase Bank: Your account access is restricted. Please re-authenticate your online banking profile: http://chase-online-reauth.xyz/signin",1,email
+"E-ZPass Toll Notice: You have an unpaid toll balance of $6.75. Pay by tomorrow to avoid a $50 late penalty: http://ezpass-toll-invoice.top/pay",1,sms
+"Government Grant Program: You qualify for a $5,000 educational relief grant. Apply with your SSN and bank routing number: http://edu-relief-grant.click/apply",1,text
+"Shopify Merchant Alert: Your store payouts are paused. Confirm your 2FA backup codes to resume payouts: http://shopify-payout-verify.icu/auth",1,email
+"GitHub Security: Suspicious SSH key added to your repository. Verify your credentials immediately at http://github-security-audit.xyz/login",1,email
+"Your Spotify Premium family plan payment failed. Update billing details now: http://spotify-billing-fix.club/account",1,email
+"Medicare Benefits: New 2026 health card is ready. Confirm your Medicare ID and date of birth to ship it: http://medicare-card-update.buzz/confirm",1,sms
+"Job Offer: Earn $450/day working 1 hour from home reviewing products! Message our Telegram recruiter and pay a $25 starter kit fee.",1,text
+"Hi, I noticed your car in the parking lot and accidentally scratched it. Check the photo I uploaded here: http://103.45.67.89/car-damage-photo.apk",1,sms
+"Your Dropbox is full and incoming files are blocked. Upgrade or verify your email password here: http://dropbox-storage-sync.rest/login",1,email
+"URGENT: Your Adobe Creative Cloud subscription will auto-renew at $599.88 today. Click here to cancel and claim refund: http://adobe-billing-cancel.top/refund",1,email
 "Hi Team, please find attached the minutes from yesterday's product roadmap meeting. Let me know if you have any questions or additions.",0,email
 "Good morning, can we reschedule our 1:1 to Thursday at 3 PM? I have a dentist appointment that conflicts with our original time.",0,email
 "Your flight confirmation for flight UA2489 to San Francisco is confirmed. Seat 14A has been assigned. Safe travels!",0,email
@@ -34,18 +85,58 @@ text,label,source_type
 "Hi Dad, just wanted to check if you got home safely after the storm yesterday. Call me when you get a chance.",0,text
 "Your library books are due back in 3 days. Visit your local branch or renew your loans online through the library catalog.",0,email
 "Code review request: PR #142 'Fix memory leak in event listener' has been assigned to you. Please review when you have time.",0,email
-"Action Required: Your password expires in 2 hours. Reset your password immediately to prevent losing access to your corporate email: http://portal-password-reset.cfd/auth",1,email
-"Your account has been locked. Click the following link to authenticate and restore services: http://account-auth-center.xyz/secure",1,email
-"Warning: Unusual login attempt from IP 185.220.101.5. If this was not you, secure your account now: http://security-verification-alert.top/check",1,email
-"Bank of America: Suspicious purchase of $850.00 at Apple Store Online. To decline this transaction, click: http://boa-fraud-detection.monster/action",1,sms
-"Your parcel could not be delivered because customs duties of $3.50 are pending. Follow the link to pay: http://cutt.ly/package-customs-fee",1,sms
 "Hi everyone, the quarterly all-hands meeting has been moved to Room 402. Video conference link will remain the same.",0,email
 "Hey! Just checking to see if you are free for coffee tomorrow afternoon around 3?",0,text
 "Your order #98234 from BestBuy has shipped! Track your package through your official BestBuy account.",0,email
 "Thanks for dining with us! Here is your e-receipt for your recent visit to Starbucks.",0,email
 "Your electric bill of $84.20 is scheduled for auto-pay on October 25th. No action is required.",0,email
-"CRITICAL: We detected malicious software attempting to steal your cryptocurrency wallet keys. Transfer funds to safe escrow wallet immediately: http://crypto-escrow-safe.quest/backup",1,email
 "Notice from Human Resources: Please review the updated employee healthcare benefits document before the open enrollment deadline next Friday.",0,email
 "Hey bro, can you feed the cat when you get back from work? Left the keys under the mat.",0,text
-"Security Alert: Your social media account was logged into from Firefox on Linux. If this wasn't you, review recent sessions.",0,email
-"Exclusive: You have won a complimentary 5-night stay in the Bahamas! Call now to confirm your credit card and claim your voucher: http://bahamas-luxury-reward.buzz/claim",1,text
+"Security Alert: Your social media account was logged into from Firefox on Linux. If this wasn't you, review recent sessions in your app settings.",0,email
+"Your Amazon package will be delivered today between 2 PM and 5 PM. No signature is required.",0,sms
+"Your Google verification code is 512904. Do not share this code with anyone. Google will never call or text you to ask for it.",0,sms
+"Hi Prof. Johnson, I have submitted my final mini-project report on the course portal. Please let me know if any additional files are needed.",0,email
+"Reminder: Your car's annual service appointment is booked for Saturday at 9:00 AM at Downtown Auto Care.",0,sms
+"Your monthly Spotify receipt: $11.99 charged to Mastercard ending in 8821. Manage your subscription anytime at spotify.com/account.",0,email
+"Hey team, I'm running about 10 minutes late to the morning standup due to traffic. Feel free to start without me!",0,text
+"Your prescription is ready for pickup at CVS Pharmacy on Main St. Reply STOP to opt out of text alerts.",0,sms
+"Welcome to Python Weekly! Here are the top 5 articles on Flask, SQLAlchemy, and scikit-learn from this week.",0,email
+"Your password for your GitLab account was recently changed. If you made this change, you do not need to do anything.",0,email
+"Happy Birthday! Wishing you a wonderful year ahead filled with health and happiness.",0,text
+"Invoice #INV-2026-089 from Acme Cloud Hosting: $29.00 paid automatically via Visa. Download PDF from your billing dashboard.",0,email
+"Hi Mom, I just landed safely at the airport. Picking up my luggage now and heading to the hotel.",0,text
+"Your Delta boarding pass for DL1142 is ready in the Delta mobile app. Gate B12 opens at 6:15 AM.",0,sms
+"IT Maintenance Notice: Scheduled server patching will occur Sunday from 2:00 AM to 4:00 AM UTC. No user action is required.",0,email
+"Your bank statement for November is ready. View it securely by opening your official mobile banking app.",0,sms
+"Can you send me the slides from today's lecture when you get a moment? Thanks!",0,text
+"Your Coursera certificate for 'Machine Learning Foundations' is now available to download from your learner dashboard.",0,email
+"Package delivered: Your FedEx shipment was left at the front door at 1:42 PM.",0,sms
+"Hi Alex, our sprint retrospective is moved to 4:00 PM today. Same Zoom room as usual.",0,text
+"Your two-factor authentication was enabled on your Notion workspace. Keep your backup codes in a safe place.",0,email
+"Dinner reservation confirmed for 4 guests at Bistro Verde on Friday at 7:00 PM.",0,sms
+"Please find the quarterly financial summary attached for tomorrow's committee review. Let me know if you spot any typos.",0,email
+"Hey, don't forget we have a lab submission due tonight at 11:59 PM on Moodle.",0,text
+"Your AppleCare+ coverage for MacBook Pro is active through December 2027. No action needed.",0,email
+"Lyft: Your driver Maria is 3 minutes away in a blue Honda Civic.",0,sms
+"Thanks for contacting Customer Support. Your ticket #44192 has been resolved and closed.",0,email
+"Just finished the database migration script and pushed it to the feature branch. Ready for review!",0,text
+"Your gym membership has been renewed for another month. See you at the fitness center!",0,sms
+"Weekly Digest: 3 new issues were opened in your GitHub repository.",0,email
+"Hey, are you joining the study group at the library after lunch?",0,text
+"Your tax return has been accepted by the e-file system. No further action is required at this time.",0,email
+"Dentist reminder: Cleanings are recommended every 6 months. Call our front desk at your convenience to schedule.",0,sms
+"Good news! Your pull request #88 was merged into main.",0,text
+"Your electricity usage report for last month is available in your utility portal.",0,email
+"Mom: Pick up some milk and bread on your way home if you can.",0,text
+"Bank Alert: Direct deposit of $2,150.00 was credited to your checking account.",0,sms
+"Your Zoom Pro renewal is scheduled for next month. Visit zoom.us/billing if you wish to make changes.",0,email
+"Hey, let's catch up over lunch next Tuesday when you're back in town.",0,text
+"Your train ticket PNR 4521890312 is confirmed. Coach B3, Seat 24.",0,sms
+"Security Tip: Never share your PIN, CVV, or one-time passcode with anyone claiming to be bank support.",0,email
+"Your package from Target has been delayed by 1 day due to weather. Track it anytime in the Target app.",0,sms
+"Hi team, please remember to submit your timesheets by Friday 5 PM.",0,email
+"I'll be offline for the next couple of hours for a dentist visit, ping me if anything is urgent.",0,text
+"Your hotel booking at Marriott Downtown is confirmed for May 12-14.",0,email
+"OTP for your netbanking login is 773912. Valid for 5 minutes. Never share this OTP with anyone.",0,sms
+"Thanks for attending our webinar on Cybersecurity Best Practices! Recording link is in your account.",0,email
+"Hey, did you get a chance to test the new API endpoint?",0,text

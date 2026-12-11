@@ -1,0 +1,42 @@
+# Render Blueprint for PhishGuard AI (AI-Based Phishing Detection System)
+# Deploy via: Render Dashboard -> New + -> Blueprint
+#
+# IMPORTANT PLAN & STORAGE NOTICE:
+# - The 'free' PostgreSQL plan below expires after 90 days of creation unless
+#   upgraded to a paid plan (e.g., basic-256mb / starter) and does NOT include
+#   automated daily backups. For permanent long-term retention, upgrade the
+#   database plan in the Render Dashboard after creation.
+# - The 'free' web service plan spins down after 15 minutes of inactivity.
+
+services:
+  - type: web
+    name: phishguard-ai
+    runtime: python
+    plan: free
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: FLASK_APP=app.py SKIP_INIT_STORAGE=1 flask db upgrade && gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: FLASK_APP
+        value: app.py
+      - key: FLASK_ENV
+        value: production
+      - key: RENDER
+        value: "true"
+      - key: APP_VERSION
+        value: "2.0.0"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: phishguard-db
+          property: connectionString
+
+databases:
+  - name: phishguard-db
+    databaseName: phishguard
+    user: phishguard_user
+    plan: free

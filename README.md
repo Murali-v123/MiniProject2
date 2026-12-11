@@ -1,415 +1,149 @@
-# AI-Based Phishing Detection System
+# PhishGuard AI — AI-Based Phishing Detection System
 
-A lightweight, modern, and production-grade cybersecurity web application built with **Python**, **Flask**, **scikit-learn**, and **Vanilla JavaScript** to detect phishing threats across emails, SMS messages (smishing), general text messages, and URLs.
-
----
-
-## Table of Contents
-
-- [Overview & Architecture](#overview--architecture)
-- [Key Features](#key-features)
-- [Project Structure](#project-structure)
-- [Windows Installation & Setup](#windows-installation--setup)
-- [Model Training](#model-training)
-- [Running the Web Application](#running-the-web-application)
-- [Example Test Cases](#example-test-cases)
-- [REST API Reference](#rest-api-reference)
-- [External Datasets Guide](#external-datasets-guide)
-- [Security & Ethical Disclaimers](#security--ethical-disclaimers)
-- [Troubleshooting](#troubleshooting)
+An advanced, explainable, multi-user cybersecurity web application for detecting phishing in **emails**, **SMS (smishing)**, **general text messages**, and **URLs**, powered by Scikit-learn, Flask, SQLAlchemy, and PostgreSQL/SQLite.
 
 ---
 
-## Overview & Architecture
+## Architecture & Technology Stack
 
-Modern phishing campaigns exploit urgent social engineering psychological triggers alongside deceptive technical indicators (such as brand impersonation, deceptive top-level domains, embedded IP addresses, and shortened links).
-
-This system pairs **statistical machine learning** with **deterministic cybersecurity heuristic rules**:
-
-```
-                              ┌────────────────────────────────────────┐
-                              │  User Input (Email / SMS / Text / URL) │
-                              └───────────────────┬────────────────────┘
-                                                  │
-                                                  ▼
-                         ┌──────────────────────────────────────────────────┐
-                         │              Flask Web Application               │
-                         └────────┬────────────────────────────────┬────────┘
-                                  │                                │
-                       Message Mode                                URL Mode
-                                  │                                │
-                                  ▼                                ▼
-                 ┌─────────────────────────────────┐   ┌───────────────────────────────┐
-                 │        Message Detector         │   │         URL Detector          │
-                 │ ─────────────────────────────── │   │ ───────────────────────────── │
-                 │ 1. Text Preprocessing           │   │ 1. Zero-Network Static Parse  │
-                 │ 2. TF-IDF Unigrams + Bigrams    │   │ 2. 15+ Lexical Feature Vector │
-                 │ 3. Logistic Regression ML Model │   │ 3. Random Forest URL Model    │
-                 │ 4. Heuristic Pattern Matching   │   │ 4. Heuristic Risk Rules       │
-                 └────────────────┬────────────────┘   └───────────────┬───────────────┘
-                                  │                                    │
-                                  └─────────────────┬──────────────────┘
-                                                    │
-                                                    ▼
-                                  ┌───────────────────────────────────┐
-                                  │        Structured Assessment      │
-                                  │ ───────────────────────────────── │
-                                  │ • Verdict: Phishing / Safe        │
-                                  │ • Risk Level: High / Med / Low    │
-                                  │ • Calibrated Confidence %         │
-                                  │ • Detected Threat Indicators      │
-                                  │ • Actionable Recommendation       │
-                                  └─────────────────┬─────────────────┘
-                                                    │
-                                                    ▼
-                                  ┌───────────────────────────────────┐
-                                  │ Asynchronous JSON Update to UI    │
-                                  │ (No Page Reload, Modern Dashboard)│
-                                  └───────────────────────────────────┘
-```
+- **Backend**: Python 3.13, Flask 3.1, Gunicorn, Flask-Login, Flask-Limiter
+- **Machine Learning**: Scikit-learn (TF-IDF + Logistic Regression / Linear SVM / Naive Bayes for messages; Gradient Boosting / Random Forest / Extra Trees for static URL lexical features), Pandas, NumPy, Joblib
+- **Database & Migrations**: SQLAlchemy + Flask-Migrate (Alembic) — **SQLite** for local development, **PostgreSQL** (`DATABASE_URL`) for permanent cloud history in production
+- **Reporting & Exports**: CSV export (with formula-injection sanitization) and PDF scan reports (`fpdf2`)
+- **Frontend**: Responsive dark cybersecurity dashboard (HTML5, CSS3, Vanilla JS, Chart.js)
 
 ---
 
 ## Key Features
 
-1. **Four Specialized Detection Modes**:
-   - **Email Mode**: Evaluates subject line + email body content.
-   - **SMS Mode**: Inspects character-constrained text and smishing lures.
-   - **Text Mode**: Evaluates generic messages, social media DMs, and customer chat.
-   - **URL Mode**: Dedicated lexical and structural link analyzer.
-
-2. **Dual-Layer Threat Detection**:
-   - **Machine Learning Layer**: TF-IDF vectorization with calibrated probability estimates.
-   - **Heuristic Pattern Layer**: Pinpoints urgency, credential requests, financial hooks, brand impersonation, and link obfuscation.
-
-3. **Isolated Static URL Analysis**:
-   - Inspects URL length, hostnames, IP address usage, excessive subdomains, non-standard ports, dangerous TLDs, and `@` symbol user-info traps.
-   - **Strict Zero-Network Execution**: Never contacts, fetches, or runs remote code from submitted URLs.
-
-4. **Modern UI/UX**:
-   - Dark navy cybersecurity dashboard with subtle cyan accents.
-   - 100% vanilla JavaScript with async `fetch` requests (no page reloads).
-   - Real-time status indicators, confidence meters, and categorized threat chips.
-   - 1-click sample test buttons for quick demonstrations.
-   - Optional local scan history backed by SQLite.
+- **Manual Message Scanner**: Supports Email (with optional Subject), SMS, and General Text. Detects urgency, credential theft, OTP/2FA harvesting, financial/prize baits, delivery/customs lures, brand impersonation, and deceptive links.
+- **Static URL Scanner**: Analyzes 21 lexical and structural features (IP hosts, URL shorteners, Punycode/non-ASCII homographs, typosquatting, suspicious TLDs, query parameters, percent-encoding, non-standard ports). **Never visits, fetches, or executes submitted URLs.**
+- **Explainable AI & Risk Scoring**: Separates **Risk Score (0–100)** and **Verdict** (`Safe`, `Suspicious`, `Likely Phishing`) from **Model Confidence** (raw class probability), with human-readable explanations and actionable recommendations.
+- **Multi-User Isolation & Privacy**: User registration/login with hashed passwords and `HttpOnly`/`SameSite` session cookies. Backend enforces strict ownership on history, analytics, detail views, CSV exports, and PDF reports.
+- **Permanent Cloud Scan History**: Full search, mode/verdict/date filtering, sorting, individual deletion, clear-all confirmation, CSV export, and PDF report download.
+- **Real Database Analytics**: Live KPIs, verdict distribution, scan type distribution, and 14-day scan trends computed directly from stored database records.
 
 ---
 
-## Project Structure
-
-```
-phishing_detection/
-├── app.py                      # Flask backend and REST API endpoints
-├── train_message_model.py      # TF-IDF & Logistic Regression training pipeline
-├── train_url_model.py          # Lexical feature extraction & Random Forest pipeline
-├── test_app.py                 # Automated unit and integration test suite
-├── requirements.txt            # Python dependencies
-├── README.md                   # Complete documentation
-├── data/
-│   ├── message_dataset.csv     # Starter email and SMS labeled dataset
-│   ├── url_dataset.csv         # Starter URL labeled dataset
-│   └── scan_history.db         # Local SQLite database for recent scans
-├── models/
-│   ├── message_model.pkl       # Trained message classifier
-│   ├── message_vectorizer.pkl  # Trained TF-IDF vectorizer
-│   └── url_model.pkl           # Trained URL classifier
-├── detector/
-│   ├── __init__.py             # Detector package definition
-│   ├── message_detector.py     # Message detection logic and heuristics
-│   └── url_detector.py         # Static URL lexical analyzer and heuristics
-├── templates/
-│   └── index.html              # Responsive dashboard template
-└── static/
-    ├── css/
-    │   └── style.css           # Clean cybersecurity theme stylesheet
-    └── js/
-        └── app.js              # Vanilla JavaScript asynchronous controller
-```
-
----
-
-## Windows Installation & Setup
-
-### Prerequisites
-
-- **Python 3.9+** (Tested on Python 3.10, 3.11, 3.12, 3.13, 3.14)
-- **PowerShell** or Command Prompt
-
-### Step 1: Open PowerShell in the Project Directory
+## Windows Local Setup
 
 ```powershell
-cd "c:\Users\madhu\OneDrive\Desktop\min project"
-```
-
-### Step 2: (Optional but Recommended) Create a Virtual Environment
-
-```powershell
+# 1. Create and activate virtual environment
 python -m venv venv
 .\venv\Scripts\Activate.ps1
-```
 
-> *If you encounter a PowerShell script execution policy error, run:*
-> ```powershell
-> Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope Process
-> .\venv\Scripts\Activate.ps1
-> ```
-
-### Step 3: Install Required Dependencies
-
-```powershell
+# 2. Install dependencies
 pip install -r requirements.txt
-```
 
----
-
-## Model Training
-
-The application comes with pre-trained models. However, you can re-train or update models anytime using your own data.
-
-### 1. Train the Message Classification Model
-
-```powershell
+# 3. (Optional) Retrain ML models and regenerate evaluation reports
 python train_message_model.py
-```
-
-**Expected Output:**
-```
-[*] Loading dataset from: data/message_dataset.csv
-[*] Class distribution: 0 (Legitimate)=23, 1 (Phishing)=27
-[*] Vectorizing text with TF-IDF...
-[*] Training Logistic Regression classifier...
-=======================================================
-           MODEL EVALUATION ON TEST SET
-=======================================================
-Precision (Phishing class 1): 0.7500
-Recall    (Phishing class 1): 0.8571
-F1-Score  (Phishing class 1): 0.8000
-[+] Model successfully saved to:      models\message_model.pkl
-[+] Vectorizer successfully saved to: models\message_vectorizer.pkl
-```
-
-### 2. Train the URL Classification Model
-
-```powershell
 python train_url_model.py
-```
 
-**Expected Output:**
-```
-[*] Loading URL dataset from: data/url_dataset.csv
-[*] Extracting static lexical and structural features from URLs...
-[*] Training Random Forest URL classifier...
-=======================================================
-           URL MODEL EVALUATION ON TEST SET
-=======================================================
-Precision (Phishing class 1): 1.0000
-Recall    (Phishing class 1): 1.0000
-F1-Score  (Phishing class 1): 1.0000
-[+] URL Model saved to: models\url_model.pkl
-```
+# 4. Run database migrations (SQLite default: data/scan_history.db)
+$env:FLASK_APP="app.py"; $env:SKIP_INIT_STORAGE="1"; flask db upgrade
 
----
-
-## Running the Web Application
-
-Start the Flask server:
-
-```powershell
+# 5. Start the development server
 python app.py
 ```
 
-Open your browser and navigate to:
+Open `http://127.0.0.1:5000` in your browser.
 
-👉 **[http://127.0.0.1:5000](http://127.0.0.1:5000)**
+### Environment Variables
+
+| Variable | Description | Default |
+|---|---|---|
+| `DATABASE_URL` | PostgreSQL connection string for production | Local SQLite (`data/scan_history.db`) |
+| `SECRET_KEY` | Flask session signing key (set a strong random value in production) | Auto-generated per process in dev |
+| `FLASK_ENV` | Set `production` on Render | `development` |
+| `RENDER` | Set `true` on Render to enable `Secure` session cookies | `false` |
+| `RATELIMIT_ENABLED` | Enable/disable API rate limiting | `true` |
 
 ---
 
-## Running Automated Tests
+## Measured Model Evaluation
 
-Run the built-in test suite to verify all endpoints and models:
+Evaluated with 5-fold Stratified Cross-Validation and a 25% stratified holdout test set (vectorizers/scalers fit strictly on training folds):
+
+- **Message Classifier** (`data/message_dataset.csv`, 141 unique samples: 70 legitimate, 71 phishing):
+  - **Selected Model**: Logistic Regression — **5-Fold CV F1: 0.9121**, **Holdout Accuracy: 0.9444**, **Precision: 0.9444**, **Recall: 0.9444**, **F1: 0.9444**
+  - Compared against Linear SVM (Calibrated CV F1: 0.8940), Multinomial NB (CV F1: 0.8697), and Complement NB (CV F1: 0.8697).
+- **URL Classifier** (`data/url_dataset.csv`, 215 unique samples: 93 legitimate, 122 phishing):
+  - **Selected Model**: Gradient Boosting — **5-Fold CV F1: 1.0000**, **Holdout Accuracy: 0.9815**, **Precision: 0.9688**, **Recall: 1.0000**, **F1: 0.9841**
+  - Compared against Random Forest (CV F1: 0.9943, Holdout F1: 1.0000), Logistic Regression (CV F1: 0.9889), and Extra Trees (CV F1: 0.9838).
+
+---
+
+## REST API Endpoints
+
+- `GET /api/health` — System health, ML model readiness, and active database backend (`sqlite` or `postgresql`)
+- `GET /api/models/evaluation` — Measured ML benchmark metrics
+- `POST /api/auth/register` | `POST /api/auth/login` | `POST /api/auth/logout` | `GET /api/auth/me`
+- `POST /api/analyze/message` — Analyze `{ "mode": "email|sms|text", "subject": "...", "text": "..." }`
+- `POST /api/analyze/url` — Analyze `{ "url": "https://..." }`
+- `GET /api/history` — Paginated, filtered, user-scoped scan history (`q`, `mode`, `verdict`, `date_from`, `date_to`, `sort`)
+- `GET /api/history/<scan_uuid>` | `DELETE /api/history/<scan_uuid>` | `POST /api/history/clear`
+- `GET /api/history/export/csv` | `GET /api/history/<scan_uuid>/pdf`
+- `GET /api/analytics` — Real database-backed user analytics
+
+---
+
+## Running Tests
 
 ```powershell
-python test_app.py
+python -m unittest test_app.py -v
 ```
 
 ---
 
-## Example Test Cases
+## Deployment on Render via Blueprint (`render.yaml`)
 
-You can test these using the dashboard or the API:
+This repository includes a production-ready [`render.yaml`](render.yaml) Blueprint in the root directory.
 
-### 1. Email Phishing (Fake Bank Alert)
-- **Subject**: `URGENT: Unauthorized access detected on your PayPal Account`
-- **Body**:
-  ```text
-  Dear Customer,
-  We detected suspicious login activity from an unknown IP address. Your account has been temporarily restricted. You must confirm your identity and verify your password within 24 hours to prevent permanent account suspension.
-  Click here immediately: http://paypal-security-update.xyz/verify
-  ```
-- **Expected Result**: **Likely Phishing / Suspicious** | Risk: **High**
+### Step-by-Step: Render Dashboard → New → Blueprint
 
-### 2. Smishing (SMS Package Scam)
-- **Mode**: SMS
-- **Message**:
-  ```text
-  USPS: Package delivery for tracking #940551020088 is on hold due to incomplete address. Confirm your details within 12 hours to avoid return: http://tinyurl.com/usps-address-confirm
-  ```
-- **Expected Result**: **Likely Phishing / Suspicious** | Risk: **High**
+1. Push your updated repository (including `render.yaml`, `Procfile`, `requirements.txt`, `migrations/`, and `models/*.pkl`) to GitHub or GitLab.
+2. Open the **Render Dashboard** and click **New + → Blueprint**.
+3. Connect your repository and select the branch to deploy.
+4. Render will automatically detect `render.yaml` and show the two resources it will create:
+   - **Web Service**: `phishguard-ai` (Python + Gunicorn + `flask db upgrade` on startup + `/api/health` check)
+   - **Managed PostgreSQL**: `phishguard-db` (automatically wired to `phishguard-ai` via `DATABASE_URL`)
+5. Click **Apply** to provision the PostgreSQL database, build the web service, run Alembic migrations (`flask db upgrade`), and start Gunicorn.
 
-### 3. Deceptive URL (IP Host with Brand Spoofing)
-- **Mode**: URL
-- **Input**:
-  ```text
-  http://192.168.1.100/chase-online-login/verify.html
-  ```
-- **Expected Result**: **Likely Phishing / Suspicious** | Risk: **High** | Flag: *Direct IP Address Host*
+### Required Manual Settings & Plan Limitations
 
-### 4. Legitimate Work Email
-- **Subject**: `Quarterly Architecture Review Meeting Notes`
-- **Body**:
-  ```text
-  Hi Team, please find attached the meeting notes from yesterday's architecture review. Please review the database migration timeline before our sync on Thursday.
-  ```
-- **Expected Result**: **No Strong Phishing Indicators Found** | Risk: **Low**
+- **No Manual `DATABASE_URL` or `SECRET_KEY` Needed**: The Blueprint wires `DATABASE_URL` via `fromDatabase` and auto-generates a cryptographic `SECRET_KEY`.
+- **Production SQLite Guard**: `config.py` explicitly blocks SQLite when `RENDER=true` or `FLASK_ENV=production` so production scan history can never silently fall back to ephemeral disk storage.
+- **Free-Tier Limitations (Important)**:
+  - **PostgreSQL `free` plan**: Render's free PostgreSQL database **is not permanent forever** — it expires **90 days** after creation unless upgraded to a paid plan (e.g., `basic-256mb` or `starter`), has connection/storage limits, and does **not** include automated backups.
+  - **Web Service `free` plan**: Spins down after 15 minutes of inactivity (first request after idle takes ~30–60s).
+  - **Paid Plans**: Upgrading the database to a paid Render PostgreSQL plan enables long-term retention and automated daily backups. Always export CSVs or run `pg_dump` for independent backups.
 
----
+### Verifying Deployment & Persistence
 
-## REST API Reference
+1. Open `https://<your-service>.onrender.com/api/health` and confirm:
+   - `"status": "healthy"`
+   - `"database_backend": "postgresql"`
+   - `"history_db_available": true`
+2. Register an account, run a message or URL scan, and verify it appears in **Scan History**.
+3. Trigger a **Manual Deploy** in Render, then sign back in and confirm your previous scan history is still present.
 
-### 1. Health Check
-- **`GET /api/health`**
-- **Response**:
-  ```json
-  {
-    "status": "healthy",
-    "components": {
-      "message_model_loaded": true,
-      "url_model_loaded": true,
-      "history_db_available": true
-    }
-  }
-  ```
+### Migrating Existing Local SQLite History to PostgreSQL
 
-### 2. Analyze Message
-- **`POST /api/analyze/message`**
-- **Request Body**:
-  ```json
-  {
-    "mode": "email",
-    "subject": "Account Alert",
-    "text": "Your account has been restricted. Click here to verify your credentials: http://evil.xyz"
-  }
-  ```
-- **Response**:
-  ```json
-  {
-    "status": "Likely Phishing / Suspicious",
-    "verdict": "Suspicious indicators found",
-    "risk_level": "High",
-    "confidence_score": 0.942,
-    "confidence_percentage": 94.2,
-    "analysis_type": "Hybrid (Machine Learning + Heuristics)",
-    "indicators": [
-      {
-        "category": "Credential / Identity Request",
-        "severity": "high",
-        "detail": "Prompts for credentials, verification, or login actions."
-      }
-    ],
-    "recommendation": "Do NOT click any links or enter credentials.",
-    "word_count": 12
-  }
-  ```
-
-### 3. Analyze URL
-- **`POST /api/analyze/url`**
-- **Request Body**:
-  ```json
-  {
-    "url": "http://paypal-verification-center.xyz/signin"
-  }
-  ```
-- **Response**:
-  ```json
-  {
-    "status": "Likely Phishing / Suspicious",
-    "risk_level": "High",
-    "confidence_score": 0.981,
-    "confidence_percentage": 98.1,
-    "indicators": [
-      {
-        "category": "High-Risk Top-Level Domain (TLD)",
-        "severity": "medium",
-        "detail": "Domain ends with '.xyz'."
-      }
-    ],
-    "features": {
-      "hostname": "paypal-verification-center.xyz",
-      "protocol": "HTTP",
-      "is_ip_host": false
-    }
-  }
-  ```
-
----
-
-## External Datasets Guide
-
-To scale up beyond the bundled starter datasets:
-
-1. **SMS Spam Collection Dataset (UCI / Kaggle)**:
-   - Download `spam.csv`.
-   - Rename `v1` to `label` (convert `ham` -> 0, `spam` -> 1) and `v2` to `text`.
-   - Run `python train_message_model.py --data path/to/spam.csv`.
-
-2. **Enron / SpamAssassin Email Corpus**:
-   - Clean emails into `text,label` CSV format.
-   - Run `python train_message_model.py --data path/to/enron.csv`.
-
-3. **PhishTank / ISCX-URL Datasets**:
-   - Export active verified online phishing URLs with label `1` and Alexa/Tranco top domains with label `0`.
-   - Run `python train_url_model.py --data path/to/phishing_urls.csv`.
-
----
-
-## Security & Ethical Disclaimers
-
-1. **Static Analysis Only**: This software analyzes lexical features, statistical tokens, and regex patterns. It **never performs outbound network calls** or downloads files from untrusted links.
-2. **Preliminary Guidance**: Automated AI and heuristics are decision-support aids. A classification of "No Strong Phishing Indicators Found" is not a warranty of safety. Zero-day exploits, legitimate compromised accounts, or tailored spear-phishing may evade standard patterns.
-3. **Privacy**: Inputs are evaluated in-memory on the local server. Scan previews are logged only to the local SQLite database (`data/scan_history.db`) and can be permanently wiped at any time using the "Clear History" button.
-
----
-
-## Troubleshooting
-
-### 1. `ModuleNotFoundError: No module named 'flask'` (or `sklearn`)
-**Solution**: Ensure you are running Python inside your virtual environment or install the dependencies globally:
 ```powershell
-python -m pip install -r requirements.txt
+python scripts/migrate_sqlite_to_pg.py --sqlite data/scan_history.db --pg-url "<YOUR_EXTERNAL_POSTGRES_URL>" --owner "<YOUR_USERNAME>"
 ```
 
-### 2. `Address already in use` (Port 5000 busy)
-**Solution**: Run the application on a custom port:
-```powershell
-$env:PORT="5050"
-python app.py
-```
+The migration script reads `data/scan_history.db` non-destructively and skips duplicates safely.
 
-### 3. Model file not found warning on startup
-**Solution**: Train the models once using:
-```powershell
-python train_message_model.py
-python train_url_model.py
-```
+### Render Database Backup & Retention Limitations
 
-### 4. PowerShell Execution Policy Restriction
-**Solution**:
-```powershell
-Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
-```
+- **Free PostgreSQL Plan**: Render's free PostgreSQL tier has storage/connection limits, does **not** include automated point-in-time backups, and expires after 90 days unless upgraded to a paid plan.
+- **Paid Plans**: Include automated daily backups and long-term retention. Use **Export CSV** or `pg_dump` regularly for independent backups.
 
 ---
 
-## License
+## Security Considerations & Limitations
 
-This project is released under the **MIT License**. Free for educational and research use.
+- Static URL analysis does not follow HTTP redirects or inspect live webpage content.
+- Automated ML + heuristic verdicts are preliminary risk assessments and do not guarantee absolute safety.
+- Rate limiting (`Flask-Limiter`) protects `/api/analyze/*` endpoints from abuse; CSRF/session cookies use `HttpOnly`, `SameSite=Lax`, and `Secure` in production.

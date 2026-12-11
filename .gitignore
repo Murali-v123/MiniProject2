@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# User data: NEVER commit or overwrite on deploy (keeps scan history across deploys)
+data/scan_history.db
+data/scan_history.db-wal
+data/scan_history.db-shm
+data/backups/
+*.db
+
+# Archives
+*.zip

@@ -1,7 +1,7 @@
 """URL Detector Module.
 
 Analyzes URLs for phishing, spoofing, and malicious patterns using lexical,
-structural, and heuristic analysis, alongside optional machine learning classification.
+structural, and heuristic analysis, alongside machine learning classification.
 Strictly performs local static analysis: NEVER contacts or fetches untrusted URLs.
 """
 
@@ -10,7 +10,7 @@ from __future__ import annotations
 import os
 import re
 from typing import Any, Dict, List, Optional
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 import joblib
 
 
@@ -20,7 +20,7 @@ class URLDetector:
     SUSPICIOUS_TLDS = {
         "xyz", "top", "club", "work", "buzz", "country", "kim", "icu",
         "cam", "gq", "cf", "ml", "ga", "fit", "tk", "rest", "support",
-        "vip", "cfd", "monster", "sbs", "quest", "click"
+        "vip", "cfd", "monster", "sbs", "quest", "click", "biz"
     }
 
     URL_SHORTENERS = {
@@ -33,13 +33,33 @@ class URLDetector:
         "login", "signin", "sign-in", "log-in", "verify", "verification",
         "security", "secure", "account", "update", "banking", "billing",
         "confirm", "wallet", "authenticate", "auth", "recover", "ebayisapi",
-        "webscr", "password", "credential", "suspend", "unlock"
+        "webscr", "password", "credential", "suspend", "unlock", "kyc", "seed"
     ]
 
     TARGET_BRANDS = [
         "paypal", "apple", "microsoft", "google", "amazon", "netflix",
         "chase", "wellsfargo", "bankofamerica", "binance", "coinbase",
-        "meta", "facebook", "instagram", "irs", "usps", "fedex", "dhl"
+        "meta", "facebook", "instagram", "irs", "usps", "fedex", "dhl",
+        "hdfc", "paytm", "steam", "discord", "dropbox", "adobe", "spotify"
+    ]
+
+    TYPOSQUAT_PATTERNS = [
+        r"paypa[1l]", r"amaz[0o]n", r"micr[0o]s[0o]ft", r"g[0o]{2}g[1l]e",
+        r"app[1l]e", r"netf[1l]ix", r"faceb[0o]{2}k", r"ch[a4]se"
+    ]
+
+    SUSPICIOUS_QUERY_KEYS = {
+        "redirect", "url", "next", "return", "returnto", "token",
+        "session", "auth", "login", "passwd", "password", "cmd", "seed", "pin", "ssn"
+    }
+
+    FEATURE_NAMES = [
+        "url_length", "host_length", "path_length", "query_length",
+        "dots_in_host", "hyphens_in_host", "is_ip", "is_shortener",
+        "at_symbol", "double_slash", "unusual_port", "suspicious_tld",
+        "keywords_count", "brands_count", "encoded_chars", "digit_ratio",
+        "uses_https", "has_punycode", "has_non_ascii", "suspicious_query_params",
+        "has_typosquat"
     ]
 
     def __init__(self, model_path: Optional[str] = None):
@@ -71,10 +91,9 @@ class URLDetector:
 
     @staticmethod
     def normalize_url(raw_url: str) -> str:
-        """Ensure standard scheme and structure for parsing."""
+        """Ensure standard scheme and structure for static parsing."""
         trimmed = raw_url.strip()
         if not re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", trimmed):
-            # Prepend https scheme by default if omitted
             trimmed = "http://" + trimmed
         return trimmed
 
@@ -87,51 +106,75 @@ class URLDetector:
         hostname = (parsed.hostname or "").lower()
         path = parsed.path or ""
         query = parsed.query or ""
-        port = parsed.port
+        try:
+            port = parsed.port
+        except ValueError:
+            port = None
         scheme = parsed.scheme.lower()
 
         # IP address detection (IPv4 / IPv6)
         ipv4_pattern = r"^(?:\d{1,3}\.){3}\d{1,3}$"
         is_ip = bool(re.match(ipv4_pattern, hostname)) or (":" in hostname and hostname.startswith("["))
 
-        # Shortener check
-        is_shortener = hostname in cls.URL_SHORTENERS
+        # Shortener check (including subdomains like www.bit.ly)
+        is_shortener = hostname in cls.URL_SHORTENERS or any(
+            hostname.endswith("." + s) for s in cls.URL_SHORTENERS
+        )
 
         # Subdomain / Dot analysis
         dots_in_host = hostname.count(".")
         subdomain_count = max(0, dots_in_host - 1) if not is_ip else 0
 
-        # Excessive length
+        # Length features
         url_len = len(url)
         host_len = len(hostname)
+        path_len = len(path)
+        query_len = len(query)
 
-        # Special characters
+        # Special characters & obfuscation
         at_symbol_present = "@" in url
         hyphens_in_host = hostname.count("-")
         double_slash_path = "//" in path
 
+        # Punycode / IDN homograph & non-ASCII checks
+        has_punycode = "xn--" in hostname
+        has_non_ascii = any(ord(ch) > 127 for ch in url)
+
         # Non-standard ports
-        is_unusual_port = False
-        if port is not None and port not in (80, 443):
-            is_unusual_port = True
+        is_unusual_port = port is not None and port not in (80, 443)
 
         # TLD check
         tld = hostname.split(".")[-1] if "." in hostname else ""
         has_suspicious_tld = tld in cls.SUSPICIOUS_TLDS
 
-        # Keyword checks in path, query, or hostname
+        # Keyword checks in hostname, path, or query
         combined_text = f"{hostname} {path} {query}".lower()
         found_keywords = [kw for kw in cls.SUSPICIOUS_KEYWORDS if kw in combined_text]
 
-        # Brand spoofing checks (e.g., brand in subdomain or hyphenated: paypal-security.com)
+        # Suspicious query parameters
+        parsed_qs = parse_qs(query, keep_blank_values=True)
+        suspicious_q_keys = [k for k in parsed_qs.keys() if k.lower() in cls.SUSPICIOUS_QUERY_KEYS]
+
+        # Brand spoofing checks (handles multi-part TLDs like .co.uk)
         found_brands = []
+        parts = hostname.split(".")
+        reg_label = parts[-3] if (len(parts) >= 3 and parts[-2] in {"co", "com", "org", "gov", "ac"}) else (
+            parts[-2] if len(parts) >= 2 else ""
+        )
         for brand in cls.TARGET_BRANDS:
             if brand in hostname:
-                # Check if it's the genuine official primary domain
-                parts = hostname.split(".")
-                if len(parts) >= 2 and parts[-2] == brand:
-                    continue  # Likely genuine brand domain
+                if reg_label == brand:
+                    continue
                 found_brands.append(brand)
+
+        # Typosquatting / leetspeak check
+        has_typosquat = False
+        for pat in cls.TYPOSQUAT_PATTERNS:
+            if re.search(pat, hostname):
+                # Exclude exact genuine brand names
+                if not any(b == reg_label for b in cls.TARGET_BRANDS):
+                    has_typosquat = True
+                    break
 
         # Percent-encoded characters
         encoded_chars = len(re.findall(r"%[0-9a-fA-F]{2}", url))
@@ -149,6 +192,8 @@ class URLDetector:
             "port": port,
             "url_length": url_len,
             "host_length": host_len,
+            "path_length": path_len,
+            "query_length": query_len,
             "is_ip": is_ip,
             "is_shortener": is_shortener,
             "dots_in_host": dots_in_host,
@@ -165,14 +210,20 @@ class URLDetector:
             "digits_in_host": digits_in_host,
             "digit_ratio_host": digit_ratio_host,
             "uses_https": scheme == "https",
+            "has_punycode": has_punycode,
+            "has_non_ascii": has_non_ascii,
+            "suspicious_query_params": suspicious_q_keys,
+            "has_typosquat": has_typosquat,
         }
 
-    @staticmethod
-    def feature_vector(features: Dict[str, Any]) -> List[float]:
+    @classmethod
+    def feature_vector(cls, features: Dict[str, Any]) -> List[float]:
         """Convert features dictionary to numeric vector for machine learning."""
         return [
             float(features["url_length"]),
             float(features["host_length"]),
+            float(features["path_length"]),
+            float(features["query_length"]),
             float(features["dots_in_host"]),
             float(features["hyphens_in_host"]),
             float(1 if features["is_ip"] else 0),
@@ -186,111 +237,175 @@ class URLDetector:
             float(features["encoded_chars"]),
             float(features["digit_ratio_host"]),
             float(1 if features["uses_https"] else 0),
+            float(1 if features["has_punycode"] else 0),
+            float(1 if features["has_non_ascii"] else 0),
+            float(len(features["suspicious_query_params"])),
+            float(1 if features["has_typosquat"] else 0),
         ]
 
+    @staticmethod
+    def _build_explanation(
+        verdict: str,
+        risk_score: int,
+        indicators: List[Dict[str, str]],
+        phishing_prob: Optional[float],
+    ) -> str:
+        """Build a grounded explanation from actual model probability and lexical indicators."""
+        reasons = [ind["category"].lower() for ind in indicators if ind["severity"] in ("high", "medium")]
+        if reasons:
+            ind_clause = f"Triggered lexical/structural signals: {', '.join(reasons[:4])}."
+        else:
+            ind_clause = "No deceptive structural or domain-spoofing patterns were triggered."
+
+        if phishing_prob is not None:
+            ml_clause = f"The URL ML classifier estimated a {round(phishing_prob * 100, 1)}% phishing probability."
+        else:
+            ml_clause = "Analysis used static lexical heuristics (ML model unavailable)."
+
+        return f"{verdict} (Risk Score: {risk_score}/100): {ml_clause} {ind_clause}"
+
     def analyze(self, raw_url: str) -> Dict[str, Any]:
-        """Analyze a target URL and generate security indicators and risk assessment."""
+        """Analyze a target URL statically and generate security indicators and risk assessment."""
         if not raw_url or not isinstance(raw_url, str) or len(raw_url.strip()) < 3:
             return {
                 "status": "Unable to Analyze",
-                "verdict": "Invalid or empty URL.",
+                "verdict": "Invalid",
+                "verdict_detail": "Invalid or empty URL.",
+                "risk_score": 0,
                 "risk_level": "Unknown",
                 "confidence_score": None,
                 "confidence_percentage": None,
+                "model_confidence": None,
+                "phishing_probability": None,
                 "analysis_type": "Static URL Parser",
                 "model_available": self.model_loaded,
                 "indicators": [],
+                "explanation": "Submitted URL was empty or malformed.",
                 "recommendation": "Please enter a valid web address (e.g. example.com or https://site.org/path).",
                 "features": {},
             }
 
         url = raw_url.strip()
         features = self.extract_features(url)
+        if not features["hostname"]:
+            return {
+                "status": "Unable to Analyze",
+                "verdict": "Invalid",
+                "verdict_detail": "Could not extract a valid hostname from the URL.",
+                "risk_score": 0,
+                "risk_level": "Unknown",
+                "confidence_score": None,
+                "confidence_percentage": None,
+                "model_confidence": None,
+                "phishing_probability": None,
+                "analysis_type": "Static URL Parser",
+                "model_available": self.model_loaded,
+                "indicators": [],
+                "explanation": "No valid hostname could be parsed from the provided string.",
+                "recommendation": "Check the URL syntax and ensure it contains a valid domain or IP address.",
+                "features": {},
+            }
+
         indicators: List[Dict[str, str]] = []
 
-        # 1. IP Hostname check
         if features["is_ip"]:
             indicators.append({
                 "category": "Direct IP Address Host",
                 "severity": "high",
-                "detail": f"Host '{features['hostname']}' uses a raw IP address instead of a registered domain name. Highly characteristic of phishing and malware staging."
+                "detail": f"Host '{features['hostname']}' uses a raw IP address instead of a registered domain name."
             })
 
-        # 2. Shortened URL check
         if features["is_shortener"]:
             indicators.append({
                 "category": "URL Shortener Service",
                 "severity": "medium",
-                "detail": f"Hostname '{features['hostname']}' is a known URL shortener. Shortened URLs hide the ultimate landing destination from the visitor."
+                "detail": f"Hostname '{features['hostname']}' is a known URL shortener that conceals the final destination."
             })
 
-        # 3. Misleading @ symbol
         if features["at_symbol_present"]:
             indicators.append({
                 "category": "Embedded User-Info (@) Symbol",
                 "severity": "high",
-                "detail": "URL contains an '@' symbol. Browsers interpret text before '@' as authentication credentials, disguising the true destination host."
+                "detail": "URL contains '@', which browsers treat as userinfo to disguise the true destination host."
             })
 
-        # 4. Excessive Subdomains
+        if features["has_punycode"] or features["has_non_ascii"]:
+            indicators.append({
+                "category": "Unicode / Punycode Homograph Risk",
+                "severity": "high",
+                "detail": "URL contains Punycode (xn--) or non-ASCII characters that may mimic legitimate brand characters."
+            })
+
+        if features["has_typosquat"]:
+            indicators.append({
+                "category": "Lookalike / Typosquatted Domain",
+                "severity": "high",
+                "detail": f"Hostname '{features['hostname']}' uses character substitution resembling a well-known brand."
+            })
+
         if features["subdomain_count"] >= 3:
             indicators.append({
                 "category": "Excessive Subdomains",
                 "severity": "medium",
-                "detail": f"Detected {features['subdomain_count']} subdomain levels. Phishing sites frequently stack subdomains to simulate trusted organizations."
+                "detail": f"Detected {features['subdomain_count']} subdomain levels, often used to mimic trusted organizations."
             })
 
-        # 5. Length Analysis
         if features["url_length"] > 75:
             indicators.append({
                 "category": "Abnormally Long URL",
                 "severity": "medium",
-                "detail": f"URL length is {features['url_length']} characters (standard threshold <= 75). Long URLs often conceal malicious query payloads."
+                "detail": f"URL length is {features['url_length']} characters (> 75), which can obscure malicious payloads."
             })
 
-        # 6. Unusual Port
         if features["is_unusual_port"]:
             indicators.append({
                 "category": "Non-Standard Web Port",
                 "severity": "high",
-                "detail": f"Target specifies non-standard port :{features['port']}. Legitimate public services almost universally use standard ports 80 or 443."
+                "detail": f"Target specifies non-standard port :{features['port']} instead of standard ports 80 or 443."
             })
 
-        # 7. Suspicious TLD
         if features["has_suspicious_tld"]:
             indicators.append({
                 "category": "High-Risk Top-Level Domain (TLD)",
                 "severity": "medium",
-                "detail": f"Domain ends with '.{features['tld']}', a TLD statistically associated with high rates of malicious registration and spam abuse."
+                "detail": f"Domain ends with '.{features['tld']}', a TLD frequently associated with phishing abuse."
             })
 
-        # 8. Brand Impersonation in Host
         if features["found_brands"]:
-            brands_str = ", ".join(features["found_brands"])
             indicators.append({
                 "category": "Brand Name In Subdomain / Host",
                 "severity": "high",
-                "detail": f"Target references known brand(s) ({brands_str}) in the hostname outside the primary registered domain. Strongly indicates brand impersonation."
+                "detail": f"Target references known brand(s) ({', '.join(features['found_brands'])}) outside the primary registered domain."
             })
 
-        # 9. Suspicious Keywords
         if features["found_keywords"]:
-            kw_str = ", ".join(features["found_keywords"][:4])
             indicators.append({
                 "category": "Credential / Phishing Keywords",
                 "severity": "medium",
-                "detail": f"Contains security-sensitive keywords: {kw_str}. Often used to mimic authentication pages."
+                "detail": f"Contains security-sensitive keywords: {', '.join(features['found_keywords'][:4])}."
             })
 
-        # 10. Hyphens in domain
+        if features["suspicious_query_params"]:
+            indicators.append({
+                "category": "Suspicious Query Parameters",
+                "severity": "medium",
+                "detail": f"Contains sensitive query parameters ({', '.join(features['suspicious_query_params'][:4])}) often used in credential capture or open redirects."
+            })
+
+        if features["encoded_chars"] >= 3:
+            indicators.append({
+                "category": "Percent-Encoded Obfuscation",
+                "severity": "medium",
+                "detail": f"URL contains {features['encoded_chars']} percent-encoded sequences, which can disguise malicious paths."
+            })
+
         if features["hyphens_in_host"] >= 2:
             indicators.append({
                 "category": "Multiple Hyphens in Domain",
                 "severity": "low",
-                "detail": f"Domain contains {features['hyphens_in_host']} hyphens, commonly observed in deceptive domain lookalikes."
+                "detail": f"Domain contains {features['hyphens_in_host']} hyphens, common in deceptive lookalike domains."
             })
 
-        # 11. Double Slash in Path
         if features["double_slash_path"]:
             indicators.append({
                 "category": "Open Redirect / Double Slash",
@@ -298,12 +413,11 @@ class URLDetector:
                 "detail": "Path contains '//', frequently used to exploit open redirection vulnerabilities."
             })
 
-        # 12. HTTPS Notice
         if features["uses_https"]:
             indicators.append({
                 "category": "HTTPS Transport Protocol",
                 "severity": "info",
-                "detail": "Connection is encrypted via HTTPS. Note: HTTPS indicates encrypted transit only; malicious actors routinely obtain valid SSL certificates."
+                "detail": "Uses HTTPS encryption. Note: HTTPS only secures transit; phishing sites also obtain SSL certificates."
             })
         else:
             indicators.append({
@@ -312,12 +426,14 @@ class URLDetector:
                 "detail": "URL uses unencrypted HTTP. Data sent over this connection can be intercepted in transit."
             })
 
-        # Count severity
         high_count = sum(1 for ind in indicators if ind["severity"] == "high")
         med_count = sum(1 for ind in indicators if ind["severity"] == "medium")
+        low_count = sum(1 for ind in indicators if ind["severity"] == "low")
+        heuristic_score = min(75, high_count * 26 + med_count * 12 + low_count * 4)
 
         ml_pred = None
         ml_conf = None
+        phishing_prob = None
 
         if self.model_loaded and self.model is not None:
             try:
@@ -327,40 +443,49 @@ class URLDetector:
                 if hasattr(self.model, "predict_proba"):
                     probs = self.model.predict_proba(vec)[0]
                     ml_conf = float(probs[ml_pred])
+                    phishing_prob = float(probs[1])
+                else:
+                    phishing_prob = 0.85 if ml_pred == 1 else 0.15
+                    ml_conf = phishing_prob if ml_pred == 1 else (1.0 - phishing_prob)
             except Exception as e:
                 ml_pred = None
                 ml_conf = None
+                phishing_prob = None
                 indicators.append({
                     "category": "ML Inference Error",
                     "severity": "low",
                     "detail": f"URL ML model failed to infer: {str(e)}"
                 })
 
-        # Final verdict determination
-        if ml_pred is not None:
-            if ml_pred == 1:
-                status = "Likely Phishing / Suspicious"
-                risk_level = "High" if (ml_conf and ml_conf >= 0.8) or high_count >= 1 else "Medium"
-            else:
-                if high_count >= 1 or med_count >= 3:
-                    status = "Likely Phishing / Suspicious"
-                    risk_level = "Medium"
-                else:
-                    status = "No Strong Phishing Indicators Found"
-                    risk_level = "Low"
+        if phishing_prob is not None:
+            raw_score = phishing_prob * 60.0 + heuristic_score * 0.75
+            if high_count >= 1 and raw_score < 55:
+                raw_score = 55.0 + min(25.0, high_count * 10.0)
+            if high_count == 0 and med_count == 0 and phishing_prob < 0.35:
+                raw_score = min(raw_score, 25.0)
         else:
-            # Transparent Heuristic Decision Matrix
-            if high_count >= 1 or med_count >= 3:
-                status = "Likely Phishing / Suspicious"
-                risk_level = "High" if high_count >= 2 or (high_count == 1 and med_count >= 2) else "Medium"
-            elif med_count >= 1:
-                status = "Likely Phishing / Suspicious"
-                risk_level = "Medium"
-            else:
-                status = "No Strong Phishing Indicators Found"
-                risk_level = "Low"
+            raw_score = min(100.0, high_count * 34.0 + med_count * 16.0 + low_count * 5.0)
 
-        # Actionable recommendations
+        risk_score = int(round(max(0.0, min(100.0, raw_score))))
+
+        if risk_score >= 65:
+            verdict = "Likely Phishing"
+            risk_level = "High"
+            status = "Likely Phishing / Suspicious"
+            verdict_detail = "High-risk deceptive URL characteristics detected"
+        elif risk_score >= 30:
+            verdict = "Suspicious"
+            risk_level = "Medium"
+            status = "Likely Phishing / Suspicious"
+            verdict_detail = "Suspicious URL structure or lexical indicators found"
+        else:
+            verdict = "Safe"
+            risk_level = "Low"
+            status = "No Strong Phishing Indicators Found"
+            verdict_detail = "URL structure aligns with standard conventions"
+
+        explanation = self._build_explanation(verdict, risk_score, indicators, phishing_prob)
+
         if risk_level == "High":
             recommendation = (
                 "Do NOT visit this link or input passwords, tokens, or financial details. "
@@ -368,26 +493,30 @@ class URLDetector:
             )
         elif risk_level == "Medium":
             recommendation = (
-                "Exercise high caution. Check whether this URL matches the organization's official domain name before proceeding. "
-                "If received via an unsolicited message, do not open it."
+                "Exercise high caution. Verify whether this URL matches the organization's official domain name before proceeding."
             )
         else:
             recommendation = (
                 "No critical red flags observed in static lexical features. "
-                "Remember that newly registered domains or legitimate compromised websites can host phishing pages without triggering basic lexical rules."
+                "Remember that newly registered domains or compromised legitimate sites can still host phishing pages."
             )
 
         conf_pct = round(ml_conf * 100, 1) if ml_conf is not None else None
 
         return {
             "status": status,
-            "verdict": "Deceptive URL characteristics found" if status.startswith("Likely") else "URL structure aligns with standard conventions",
+            "verdict": verdict,
+            "verdict_detail": verdict_detail,
+            "risk_score": risk_score,
             "risk_level": risk_level,
             "confidence_score": round(ml_conf, 4) if ml_conf is not None else None,
             "confidence_percentage": conf_pct,
+            "model_confidence": round(ml_conf, 4) if ml_conf is not None else None,
+            "phishing_probability": round(phishing_prob, 4) if phishing_prob is not None else None,
             "model_available": self.model_loaded,
             "analysis_type": "Hybrid (URL ML Classifier + Lexical Rules)" if self.model_loaded else "Heuristic Lexical Analysis",
             "indicators": indicators,
+            "explanation": explanation,
             "recommendation": recommendation,
             "features": {
                 "hostname": features["hostname"],
@@ -396,5 +525,7 @@ class URLDetector:
                 "is_ip_host": features["is_ip"],
                 "subdomain_depth": features["subdomain_count"],
                 "suspicious_tld": features["has_suspicious_tld"],
+                "has_punycode": features["has_punycode"],
+                "encoded_chars": features["encoded_chars"],
             },
         }

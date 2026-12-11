@@ -1,0 +1,115 @@
+{
+  "dataset_path": "data/url_dataset.csv",
+  "total_samples": 215,
+  "train_samples": 161,
+  "test_samples": 54,
+  "selected_model": "Gradient Boosting",
+  "top_features": [
+    {
+      "feature": "hyphens_in_host",
+      "importance": 0.7235
+    },
+    {
+      "feature": "is_shortener",
+      "importance": 0.1266
+    },
+    {
+      "feature": "uses_https",
+      "importance": 0.0595
+    },
+    {
+      "feature": "digit_ratio",
+      "importance": 0.0399
+    },
+    {
+      "feature": "is_ip",
+      "importance": 0.0393
+    },
+    {
+      "feature": "keywords_count",
+      "importance": 0.0113
+    },
+    {
+      "feature": "url_length",
+      "importance": 0.0
+    },
+    {
+      "feature": "host_length",
+      "importance": 0.0
+    }
+  ],
+  "models": {
+    "Random Forest": {
+      "cv_accuracy": 0.9938,
+      "cv_f1": 0.9943,
+      "test_accuracy": 1.0,
+      "test_precision": 1.0,
+      "test_recall": 1.0,
+      "test_f1": 1.0,
+      "confusion_matrix": [
+        [
+          23,
+          0
+        ],
+        [
+          0,
+          31
+        ]
+      ]
+    },
+    "Extra Trees": {
+      "cv_accuracy": 0.9812,
+      "cv_f1": 0.9838,
+      "test_accuracy": 1.0,
+      "test_precision": 1.0,
+      "test_recall": 1.0,
+      "test_f1": 1.0,
+      "confusion_matrix": [
+        [
+          23,
+          0
+        ],
+        [
+          0,
+          31
+        ]
+      ]
+    },
+    "Gradient Boosting": {
+      "cv_accuracy": 1.0,
+      "cv_f1": 1.0,
+      "test_accuracy": 0.9815,
+      "test_precision": 0.9688,
+      "test_recall": 1.0,
+      "test_f1": 0.9841,
+      "confusion_matrix": [
+        [
+          22,
+          1
+        ],
+        [
+          0,
+          31
+        ]
+      ]
+    },
+    "Logistic Regression": {
+      "cv_accuracy": 0.9875,
+      "cv_f1": 0.9889,
+      "test_accuracy": 1.0,
+      "test_precision": 1.0,
+      "test_recall": 1.0,
+      "test_f1": 1.0,
+      "confusion_matrix": [
+        [
+          23,
+          0
+        ],
+        [
+          0,
+          31
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "dataset_path": "data/message_dataset.csv",
+  "total_samples": 141,
+  "train_samples": 105,
+  "test_samples": 36,
+  "selected_model": "Logistic Regression",
+  "models": {
+    "Logistic Regression": {
+      "cv_accuracy": 0.9048,
+      "cv_f1": 0.9121,
+      "test_accuracy": 0.9444,
+      "test_precision": 0.9444,
+      "test_recall": 0.9444,
+      "test_f1": 0.9444,
+      "confusion_matrix": [
+        [
+          17,
+          1
+        ],
+        [
+          1,
+          17
+        ]
+      ]
+    },
+    "Linear SVM (Calibrated)": {
+      "cv_accuracy": 0.8857,
+      "cv_f1": 0.894,
+      "test_accuracy": 0.8889,
+      "test_precision": 0.85,
+      "test_recall": 0.9444,
+      "test_f1": 0.8947,
+      "confusion_matrix": [
+        [
+          15,
+          3
+        ],
+        [
+          1,
+          17
+        ]
+      ]
+    },
+    "Multinomial Naive Bayes": {
+      "cv_accuracy": 0.8571,
+      "cv_f1": 0.8697,
+      "test_accuracy": 0.8889,
+      "test_precision": 0.85,
+      "test_recall": 0.9444,
+      "test_f1": 0.8947,
+      "confusion_matrix": [
+        [
+          15,
+          3
+        ],
+        [
+          1,
+          17
+        ]
+      ]
+    },
+    "Complement Naive Bayes": {
+      "cv_accuracy": 0.8571,
+      "cv_f1": 0.8697,
+      "test_accuracy": 0.8889,
+      "test_precision": 0.85,
+      "test_recall": 0.9444,
+      "test_f1": 0.8947,
+      "confusion_matrix": [
+        [
+          15,
+          3
+        ],
+        [
+          1,
+          17
+        ]
+      ]
+    }
+  }
+}
