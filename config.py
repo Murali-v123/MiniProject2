@@ -12,14 +12,25 @@ import secrets
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 
 
+
 def _normalize_database_url(raw_url: str | None, db_path: str) -> str:
-    """Normalize DATABASE_URL for SQLAlchemy 2.x compatibility."""
+    """Normalize DATABASE_URL to use the installed psycopg2 driver."""
     if raw_url and raw_url.strip():
         url = raw_url.strip()
+
         if url.startswith("postgres://"):
-            url = "postgresql://" + url[len("postgres://"):]
+            url = "postgresql+psycopg2://" + url[len("postgres://"):]
+
+        elif url.startswith("postgresql+psycopg://"):
+            url = "postgresql+psycopg2://" + url[len("postgresql+psycopg://"):]
+
+        elif url.startswith("postgresql://"):
+            url = "postgresql+psycopg2://" + url[len("postgresql://"):]
+
         return url
+
     return f"sqlite:///{db_path}"
+
 
 
 class Config:
